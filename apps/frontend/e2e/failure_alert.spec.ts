@@ -22,7 +22,7 @@
  * Achado de arquitetura (não relacionado a MSW): o componente
  * `components/alert-panel.tsx` que este spec originalmente testava (banner
  * dedicado, testid `alert-panel`/`critical-banner`, `data-risk`) foi
- * removido de `SensorMonitor` no commit `de44dc1` ("immersive critical
+ * removido de `SensorMonitor` no commit `abdccfe` ("immersive critical
  * state") — muito antes desta task — e hoje é código morto (só usado pelo
  * seu próprio teste Vitest isolado, nunca no app real). `SensorMonitor`
  * ganhou UI própria equivalente (cabeçalho imersivo com cor por risco,
@@ -57,7 +57,7 @@ async function gotoWithScenario(
 
   // Correção (bug de integração MSW/Playwright, não relacionado a MSW):
   // `AlertPanel`/`critical-banner` são renderizados por `SensorMonitor`, que
-  // desde o commit 80405d7 ("feat: implement history and sensors views")
+  // desde o commit eb0ea8c ("feat: implement history and sensors views")
   // vive em `/sensors/[id]`, não mais em `/` (raiz — hoje `FleetDashboard`,
   // que não renderiza `AlertPanel`). "APU-Trem-042" é o id real usado pela
   // navegação de produção (`components/sidebar.tsx`, `FleetHealthTable.tsx`).

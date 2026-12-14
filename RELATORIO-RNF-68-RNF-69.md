@@ -53,7 +53,7 @@ Benchmark local (16 núcleos): suíte completa (708 testes) de ~77s serial para 
 
 **Resultado real no GitHub Actions foi o oposto**: o único par antes/depois limpo (`model_service.py` isolado, mesmo arquivo, nas duas runs) foi de **38min sem `-n auto` → 50min com `-n auto`** — mais lento, não mais rápido (runner hospedado do GitHub tem muito menos núcleos que a máquina de desenvolvimento usada no benchmark local). Revertido no commit seguinte. Isto é documentado explicitamente como o principío geral desta task: **prova real do GitHub Actions prevalece sobre benchmark local quando os dois discordam** — nunca declarar uma otimização "PASS" só porque funcionou localmente.
 
-### 2.4 Tabela de duração por job (execução final, run 35659010834, commit `61cb9e7`)
+### 2.4 Tabela de duração por job (execução final, run 35659010834, commit `e74001b`)
 
 Pipeline completo: **21:45:31Z → 22:33:09Z = 47min38s.**
 
@@ -94,7 +94,7 @@ Lido diretamente em `mutmut/__init__.py` (não suposto): mutmut decide sobreviv�
 
 Com a granularidade máxima real já aplicada (18 grupos = 1 arquivo por job, o teto de paralelismo sem fatiar mutantes de um mesmo arquivo entre jobs), o gargalo estabilizou em `simulator.py` sozinho, reproduzido em 2 execuções consecutivas (46min41s e — na run anterior sem o fix do Storybook — 45min34s). Fechar o gap até <15min exigiria uma alavanca que esta task **não implementou**: sharding dos mutantes de um mesmo arquivo por ID entre múltiplos jobs (mutmut permite rodar um subconjunto de IDs de mutante). Isso é engenharia real adicional — precisaria descobrir a contagem de mutantes de `simulator.py` antes de rodar, dividir IDs entre N jobs, e agregar o score corretamente entre shards sem contar nada em duplicidade — com risco real de bug na agregação. Fica registrado aqui como **recomendação de trabalho futuro**, fora do escopo desta task (arquitetura do pipeline existente, não uma reescrita do mecanismo de matrix do mutmut).
 
-**Isto não foi escondido nem mascarado**: os quatro commits desta task (`5d5dbb9`, `2bec7ef`, `61cb9e7`, `9cd8069`) documentam cada tentativa, o que funcionou, o que não funcionou, e por quê — inclusive a reversão do `-n auto`, que é uma tentativa real registrada como fracassada, não apagada do histórico.
+**Isto não foi escondido nem mascarado**: os quatro commits desta task (`79ab79c`, `40ae16a`, `e74001b`, `b7eef31`) documentam cada tentativa, o que funcionou, o que não funcionou, e por quê — inclusive a reversão do `-n auto`, que é uma tentativa real registrada como fracassada, não apagada do histórico.
 
 ---
 
@@ -115,7 +115,7 @@ Confirmado via `GET /actions/runs/{id}/artifacts` da execução final (run 35659
 
 ### 3.1 Achado real corrigido: `storybook-build` sumia silenciosamente
 
-O step "Build Storybook" **não tinha** `if: always()`. Como o step do Vitest falha antes dele (falhas pré-existentes, ver §4), o Storybook nunca chegava a rodar — confirmado pela própria annotation pública do GitHub Actions na run anterior: `"No files were found with the provided path: apps/frontend/storybook-static/. No artifacts will be uploaded."`. Corrigido no commit `61cb9e7` (`if: always()` no step de build) — Storybook é uma preocupação independente do Vitest (RNF-58) e continua podendo falhar o job por conta própria se o build quebrar de verdade, só deixou de ficar refém de um step anterior não relacionado. Confirmado presente na execução seguinte (run 35659010834).
+O step "Build Storybook" **não tinha** `if: always()`. Como o step do Vitest falha antes dele (falhas pré-existentes, ver §4), o Storybook nunca chegava a rodar — confirmado pela própria annotation pública do GitHub Actions na run anterior: `"No files were found with the provided path: apps/frontend/storybook-static/. No artifacts will be uploaded."`. Corrigido no commit `e74001b` (`if: always()` no step de build) — Storybook é uma preocupação independente do Vitest (RNF-58) e continua podendo falhar o job por conta própria se o build quebrar de verdade, só deixou de ficar refém de um step anterior não relacionado. Confirmado presente na execução seguinte (run 35659010834).
 
 ---
 
@@ -142,7 +142,7 @@ Confirmado via logs reais colados pelo usuário do job `Test TypeScript` (run 35
 - **`use-sensor-data.test.ts` — 1 falha**: bug real de classificação de risco — `expected 'NORMAL' to be 'ALERTA'` para probabilidade na faixa 0.3–0.65.
 - **`loading-states.test.tsx` / `connection-resilience.test.tsx` — ≥16 falhas**: drift entre componente e teste — `data-testid` esperados (`degraded-mode-banner`, `error-state`, `gauge-skeleton`, `kpi-skeleton`, `chip-skeleton`) e textos esperados (`/pressão tp2/i`, `NORMAL`, `TP3`, `/monitoramento em tempo real/i`) não são encontrados no DOM renderizado nestes cenários de teste.
 
-**Estas são falhas reais de aplicação/teste, não flakiness de infraestrutura de CI** — e são **as mesmas falhas pré-existentes** já documentadas em commits anteriores a esta task (`f3b2785`, RNF-66/67), fora do escopo de RNF-68/69 (arquitetura do pipeline, não correção de bugs de frontend). Nenhuma regressão nova foi introduzida pelas mudanças desta task — confirmado comparando com o comportamento do `test-typescript` antes de qualquer mudança de CI.
+**Estas são falhas reais de aplicação/teste, não flakiness de infraestrutura de CI** — e são **as mesmas falhas pré-existentes** já documentadas em commits anteriores a esta task (`a7af692`, RNF-66/67), fora do escopo de RNF-68/69 (arquitetura do pipeline, não correção de bugs de frontend). Nenhuma regressão nova foi introduzida pelas mudanças desta task — confirmado comparando com o comportamento do `test-typescript` antes de qualquer mudança de CI.
 
 ### 4.2 Detalhe real das falhas de E2E
 
@@ -187,7 +187,7 @@ Confirma: o gate falha (`exit 1`) abaixo do piso e passa (`exit 0`) acima — é
 
 ## 7. Confirmação do README
 
-[`README.md §14.9`](README.md) atualizado no commit `9cd8069` para refletir o estado final real: diagrama com 18 grupos (não 9), tabela com as 4 execuções reais e seus tempos, status honesto de RNF-68 (meta não atingida, causa raiz, recomendação de trabalho futuro), correção da descrição do `load-smoke` (nunca subiu `nginx`/`frontend`, ao contrário do que uma versão anterior do texto dizia).
+[`README.md §14.9`](README.md) atualizado no commit `b7eef31` para refletir o estado final real: diagrama com 18 grupos (não 9), tabela com as 4 execuções reais e seus tempos, status honesto de RNF-68 (meta não atingida, causa raiz, recomendação de trabalho futuro), correção da descrição do `load-smoke` (nunca subiu `nginx`/`frontend`, ao contrário do que uma versão anterior do texto dizia).
 
 ---
 

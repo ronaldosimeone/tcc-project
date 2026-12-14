@@ -49,7 +49,7 @@ não só o mismatch de URL suspeitado originalmente:
    atualizava via polling.
 3. **Achado maior**: `components/alert-panel.tsx` (testids `alert-panel`/
    `critical-banner` que esses specs usam) tinha sido desconectado de
-   `SensorMonitor` no commit `de44dc1` ("immersive critical state"), muito
+   `SensorMonitor` no commit `abdccfe` ("immersive critical state"), muito
    antes desta task — código morto, sem relação com MSW.
 
 Corrigido com path relativo + handler responsivo ao cenário

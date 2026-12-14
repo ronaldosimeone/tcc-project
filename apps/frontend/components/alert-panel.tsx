@@ -15,7 +15,7 @@
  * principal rola. A largura é gerenciada pelo flex layout do SensorMonitor.
  *
  * NOTA (auditoria RNF-58 / fix MSW-Playwright anterior): este componente
- * está desconectado do SensorMonitor desde o commit `de44dc1` ("immersive
+ * está desconectado do SensorMonitor desde o commit `abdccfe` ("immersive
  * critical state") — confirmado via `git log -S`/grep, zero imports fora de
  * testes. Mantido e decomposto (não removido) por estar fora do escopo desta
  * tarefa (decomposição, não limpeza de código morto); ver PENDENCIAS.md.

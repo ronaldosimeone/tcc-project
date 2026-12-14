@@ -22,7 +22,7 @@
  *
  * Achado de arquitetura (não relacionado a MSW): ver docstring de
  * `failure_alert.spec.ts` — o `AlertPanel` original é código morto desde o
- * commit `de44dc1`; os testids `alert-panel`/`prediction-history` usados
+ * commit `abdccfe`; os testids `alert-panel`/`prediction-history` usados
  * aqui foram adicionados aos elementos equivalentes JÁ EXISTENTES em
  * `sensor-monitor.tsx` (cabeçalho imersivo / card "Histórico de Eventos").
  */
@@ -41,7 +41,7 @@ async function gotoAndWaitMsw(
 ): Promise<void> {
   // Correção (bug de integração MSW/Playwright, não relacionado a MSW):
   // este spec testa `SensorMonitor`/`AlertPanel` (badge NORMAL, gauge,
-  // painel de auditoria) — desde o commit 80405d7 ("feat: implement history
+  // painel de auditoria) — desde o commit eb0ea8c ("feat: implement history
   // and sensors views") esse componente vive em `/sensors/[id]`, não mais em
   // `/` (raiz — hoje `FleetDashboard`, uma tela de fleet overview diferente).
   // "APU-Trem-042" é o id real usado pela navegação de produção
